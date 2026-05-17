@@ -1,0 +1,125 @@
+<!--pages/record/record.wxml-->
+<view class="container">
+  <!-- 顶部导航 -->
+  <view class="nav-bar">
+    <view class="nav-back" bindtap="onBack">
+      <text class="back-icon">‹</text>
+    </view>
+    <text class="nav-title">录制朗诵</text>
+    <view class="nav-placeholder"></view>
+  </view>
+
+  <!-- 诗词选择/显示区 -->
+  <view class="poem-section" bindtap="onSelectPoem">
+    <view class="poem-header">
+      <text class="poem-title">{{currentPoem.title || '选择诗词'}}</text>
+      <text class="poem-author">{{currentPoem.author || ''}}</text>
+    </view>
+    <text class="poem-content" wx:if="{{currentPoem.content}}">{{currentPoem.content}}</text>
+    <text class="poem-placeholder" wx:else>点击选择要朗诵的诗词</text>
+    <text class="poem-change">更换诗词 ›</text>
+  </view>
+
+  <!-- 伴奏选择 -->
+  <view class="accompaniment-section">
+    <text class="section-label">伴奏音乐</text>
+    <scroll-view scroll-x class="accompaniment-list" enhanced="{{true}}" show-scrollbar="{{false}}">
+      <view 
+        class="accompaniment-item {{currentAccompaniment === index ? 'active' : ''}}" 
+        wx:for="{{accompaniments}}" 
+        wx:key="id"
+        bindtap="onSelectAccompaniment"
+        data-index="{{index}}"
+      >
+        <view class="accompaniment-icon">🎵</view>
+        <text class="accompaniment-name">{{item.name}}</text>
+      </view>
+      <view class="accompaniment-item" bindtap="onUploadAccompaniment">
+        <view class="accompaniment-icon">+</view>
+        <text class="accompaniment-name">上传伴奏</text>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 录音控制区 -->
+  <view class="record-section">
+    <!-- 录音时长显示 -->
+    <text class="record-duration">{{durationText}}</text>
+    
+    <!-- 波形可视化 -->
+    <view class="waveform">
+      <view 
+        class="wave-bar" 
+        wx:for="{{waveformData}}" 
+        wx:key="index"
+        style="height: {{item}}rpx;"
+      ></view>
+    </view>
+    
+    <!-- 控制按钮 -->
+    <view class="control-buttons">
+      <!-- 播放/暂停按钮（录音后显示） -->
+      <view class="control-btn" wx:if="{{hasRecorded}}" bindtap="onPlay">
+        <text class="btn-icon">{{isPlaying ? '⏸' : '▶️'}}</text>
+      </view>
+      
+      <!-- 录音按钮 -->
+      <view 
+        class="record-btn {{isRecording ? 'recording' : ''}}" 
+        bindtouchstart="onStartRecord"
+        bindtouchend="onStopRecord"
+      >
+        <view class="record-btn-inner">
+          <text class="record-icon" wx:if="{{!isRecording}}">🎤</text>
+          <view class="recording-indicator" wx:else>
+            <view class="pulse-ring"></view>
+            <text class="record-icon">🎤</text>
+          </view>
+        </view>
+      </view>
+      
+      <!-- 重新录制按钮 -->
+      <view class="control-btn" wx:if="{{hasRecorded && !isRecording}}" bindtap="onRerecord">
+        <text class="btn-icon">🔄</text>
+      </view>
+    </view>
+    
+    <text class="record-tip" wx:if="{{!hasRecorded && !isRecording}}">按住录音按钮开始朗诵</text>
+    <text class="record-tip recording-tip" wx:if="{{isRecording}}">正在录音中...</text>
+    <text class="record-tip" wx:if="{{hasRecorded && !isRecording}}">录音完成，可以播放或重新录制</text>
+  </view>
+
+  <!-- 作品信息 -->
+  <view class="info-section" wx:if="{{hasRecorded}}">
+    <view class="info-item">
+      <text class="info-label">作品标题</text>
+      <input 
+        class="info-input" 
+        placeholder="给作品起个名字" 
+        value="{{workTitle}}"
+        bindinput="onTitleInput"
+      />
+    </view>
+    
+    <view class="info-item">
+      <text class="info-label">作品描述</text>
+      <textarea 
+        class="info-textarea" 
+        placeholder="描述一下你的作品" 
+        value="{{workDesc}}"
+        bindinput="onDescInput"
+        maxlength="200"
+      ></textarea>
+    </view>
+  </view>
+
+  <!-- 上传按钮 -->
+  <view class="upload-section" wx:if="{{hasRecorded}}">
+    <button class="upload-btn" bindtap="onUpload" disabled="{{isUploading}}">
+      {{isUploading ? '上传中...' : '上传作品'}}
+    </button>
+  </view>
+
+  <!-- 底部占位 -->
+  <view style="height: 40rpx;"></view>
+</view>

@@ -1,0 +1,47 @@
+{
+  "pages": [
+    "pages/home/home",
+    "pages/recite/recite",
+    "pages/activity/activity",
+    "pages/mine/mine",
+    "pages/record/record",
+    "pages/work-detail/work-detail",
+    "pages/comment/comment",
+    "pages/activity-detail/activity-detail",
+    "pages/user-detail/user-detail"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#5B8C6A",
+    "navigationBarTitleText": "爱朗诵吧",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#F2F5F0"
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#9A9A8A",
+    "selectedColor": "#5B8C6A",
+    "backgroundColor": "#FFFFFF",
+    "list": [
+      {
+        "pagePath": "pages/home/home",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/recite/recite",
+        "text": "朗诵"
+      },
+      {
+        "pagePath": "pages/activity/activity",
+        "text": "活动"
+      },
+      {
+        "pagePath": "pages/mine/mine",
+        "text": "我的"
+      }
+    ]
+  },
+  "cloud": true,
+  "sitemapLocation": "sitemap.json",
+  "style": "v2"
+}

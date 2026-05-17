@@ -1,0 +1,54 @@
+<!--custom-tab-bar/index.wxml-->
+<view class="tab-bar">
+  <view 
+    class="tab-item {{selected === 0 ? 'active' : ''}}" 
+    bindtap="switchTab" 
+    data-index="0"
+    data-path="/pages/home/home"
+  >
+    <view class="tab-icon">
+      <image wx:if="{{selected === 0}}" src="/images/tab-home-active.png" mode="aspectFit" class="icon-img"></image>
+      <image wx:else src="/images/tab-home.png" mode="aspectFit" class="icon-img"></image>
+    </view>
+    <text class="tab-text">首页</text>
+  </view>
+
+  <view 
+    class="tab-item {{selected === 1 ? 'active' : ''}}" 
+    bindtap="switchTab" 
+    data-index="1"
+    data-path="/pages/recite/recite"
+  >
+    <view class="tab-icon">
+      <image wx:if="{{selected === 1}}" src="/images/tab-recite-active.png" mode="aspectFit" class="icon-img"></image>
+      <image wx:else src="/images/tab-recite.png" mode="aspectFit" class="icon-img"></image>
+    </view>
+    <text class="tab-text">朗诵</text>
+  </view>
+
+  <view 
+    class="tab-item {{selected === 2 ? 'active' : ''}}" 
+    bindtap="switchTab" 
+    data-index="2"
+    data-path="/pages/activity/activity"
+  >
+    <view class="tab-icon">
+      <image wx:if="{{selected === 2}}" src="/images/tab-activity-active.png" mode="aspectFit" class="icon-img"></image>
+      <image wx:else src="/images/tab-activity.png" mode="aspectFit" class="icon-img"></image>
+    </view>
+    <text class="tab-text">活动</text>
+  </view>
+
+  <view 
+    class="tab-item {{selected === 3 ? 'active' : ''}}" 
+    bindtap="switchTab" 
+    data-index="3"
+    data-path="/pages/mine/mine"
+  >
+    <view class="tab-icon">
+      <image wx:if="{{selected === 3}}" src="/images/tab-mine-active.png" mode="aspectFit" class="icon-img"></image>
+      <image wx:else src="/images/tab-mine.png" mode="aspectFit" class="icon-img"></image>
+    </view>
+    <text class="tab-text">我的</text>
+  </view>
+</view>

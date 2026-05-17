@@ -1,0 +1,147 @@
+<!--pages/home/home.wxml-->
+<view class="page-container">
+  <!-- 状态栏 -->
+  <view class="status-bar" style="height: {{statusBarHeight}}px;"></view>
+  
+  <!-- 自定义导航栏 -->
+  <view class="nav-bar">
+    <view class="nav-title">爱朗诵吧</view>
+  </view>
+
+  <!-- 搜索栏 -->
+  <view class="search-bar">
+    <view class="search-box">
+      <image src="/images/icon-search.png" mode="aspectFit" class="search-icon"></image>
+      <input 
+        type="text" 
+        placeholder="搜索诗词、朗诵者、活动..." 
+        placeholder-class="search-placeholder"
+        confirm-type="search"
+        bindinput="onSearchInput"
+        bindconfirm="onSearch"
+      />
+    </view>
+  </view>
+
+  <!-- 页面内容区 -->
+  <scroll-view 
+    scroll-y 
+    class="page-content"
+    enhanced="{{true}}"
+    show-scrollbar="{{false}}"
+  >
+    <!-- Banner 轮播 -->
+    <swiper 
+      class="banner-swiper"
+      indicator-dots="{{true}}"
+      indicator-color="rgba(255,255,255,0.4)"
+      indicator-active-color="#FFFFFF"
+      autoplay="{{true}}"
+      interval="{{3000}}"
+      circular="{{true}}"
+    >
+      <swiper-item wx:for="{{banners}}" wx:key="id">
+        <view class="banner-item" style="background: {{item.bgColor}};">
+          <view class="banner-text">
+            <text class="banner-title">{{item.title}}</text>
+            <text class="banner-desc">{{item.desc}}</text>
+          </view>
+        </view>
+      </swiper-item>
+    </swiper>
+
+    <!-- 二级导航 -->
+    <view class="sub-nav">
+      <view 
+        class="sub-nav-item" 
+        wx:for="{{navItems}}" 
+        wx:key="id"
+        bindtap="onNavItemTap"
+        data-id="{{item.id}}"
+      >
+        <view class="sub-nav-icon" style="background: {{item.bgColor}};">
+          <text class="icon-text">{{item.icon}}</text>
+        </view>
+        <text class="sub-nav-text">{{item.name}}</text>
+      </view>
+    </view>
+
+    <!-- 推荐领读者 -->
+    <view class="section">
+      <view class="section-header">
+        <text class="section-title">推荐领读者</text>
+        <text class="section-more" bindtap="viewAllReaders">查看全部 ›</text>
+      </view>
+      <scroll-view scroll-x class="scroll-cards" enhanced="{{true}}" show-scrollbar="{{false}}">
+        <view class="scroll-card" wx:for="{{readers}}" wx:key="id" bindtap="onReaderTap" data-id="{{item.id}}">
+          <view class="reader-avatar">
+            <image wx:if="{{item.avatarUrl}}" src="{{item.avatarUrl}}" mode="aspectFill" class="avatar-img"></image>
+            <text wx:else class="avatar-text">{{item.name[0]}}</text>
+          </view>
+          <text class="reader-name">{{item.name}}</text>
+          <text class="reader-desc">{{item.desc}}</text>
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- 热门古诗词 -->
+    <view class="section">
+      <view class="section-header">
+        <text class="section-title">热门古诗词</text>
+        <text class="section-more" bindtap="viewMorePoems">更多 ›</text>
+      </view>
+      <view class="content-list">
+        <view 
+          class="content-card" 
+          wx:for="{{poems}}" 
+          wx:key="id"
+          bindtap="onPoemTap"
+          data-id="{{item.id}}"
+        >
+          <view class="card-thumb" style="background: {{item.thumbBg}};">
+            <text class="thumb-icon">📖</text>
+          </view>
+          <view class="card-info">
+            <text class="card-title">{{item.title}}· {{item.author}}</text>
+            <text class="card-desc">{{item.content}}</text>
+            <view class="card-meta">
+              <text class="meta-item">♪ {{item.playCount}}</text>
+              <text class="meta-item">♥ {{item.likeCount}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 热门作品 -->
+    <view class="section" wx:if="{{hotWorks.length > 0}}">
+      <view class="section-header">
+        <text class="section-title">热门作品</text>
+        <text class="section-more" bindtap="viewMoreWorks">更多 ›</text>
+      </view>
+      <view class="content-list">
+        <view 
+          class="content-card" 
+          wx:for="{{hotWorks}}" 
+          wx:key="id"
+          bindtap="onWorkTap"
+          data-id="{{item.id}}"
+        >
+          <view class="card-thumb" style="background: #F5F2E8;">
+            <text class="thumb-icon">🎵</text>
+          </view>
+          <view class="card-info">
+            <text class="card-title">{{item.title}}</text>
+            <view class="card-meta">
+              <text class="meta-item">♪ {{item.playCount}}</text>
+              <text class="meta-item">♥ {{item.likeCount}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 底部占位 -->
+    <view style="height: 40rpx;"></view>
+  </scroll-view>
+</view>

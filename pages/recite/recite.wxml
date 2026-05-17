@@ -1,0 +1,96 @@
+<!--pages/recite/recite.wxml-->
+<view class="page-container">
+  <!-- 状态栏 -->
+  <view class="status-bar" style="height: {{statusBarHeight}}px;"></view>  
+  
+  <!-- 页面内容区 -->
+  <scroll-view 
+    scroll-y 
+    class="page-content"
+    enhanced="{{true}}"
+    show-scrollbar="{{false}}"
+  >
+    <!-- Hero Banner -->
+    <view class="mic-hero">
+      <view class="mic-hero-text">
+        <text class="hero-title">🎤 朗诵殿堂</text>
+        <text class="hero-desc">用声音描绘文字的温度</text>
+      </view>
+    </view>
+
+    <!-- 二级导航 -->
+    <view class="sub-nav" id="subnav-recite">
+      <view 
+        class="sub-nav-item {{currentNav === index ? 'active' : ''}}" 
+        wx:for="{{navItems}}" 
+        wx:key="id"
+        bindtap="onNavItemTap"
+        data-index="{{index}}"
+      >
+        <view class="sub-nav-icon" style="background: {{item.bgColor}};">
+          <text class="icon-text">{{item.icon}}</text>
+        </view>
+        <text class="sub-nav-text">{{item.name}}</text>
+      </view>
+    </view>
+
+    <!-- 金话筒榜 -->
+    <view class="section">
+      <view class="section-header">
+        <text class="section-title">🏆 金话筒榜</text>
+        <text class="section-more" bindtap="viewFullRanking">完整榜单 ›</text>
+      </view>
+      
+      <view 
+        class="rank-card" 
+        wx:for="{{rankList}}" 
+        wx:key="id"
+        bindtap="onRankTap"
+        data-id="{{item.id}}"
+      >
+        <text class="rank {{index < 3 ? 'r' + (index+1) : ''}}">{{index + 1}}</text>
+        <view class="rank-avatar">
+          <text class="rank-avatar-text">🎤</text>
+        </view>
+        <view class="rank-info">
+          <text class="rank-name">{{item.name}}</text>
+          <text class="rank-desc">总评分 {{item.score}} · {{item.workCount}} 作品</text>
+        </view>
+        <text class="rank-score">🔥 {{item.score}}</text>
+      </view>
+    </view>
+
+    <!-- 推荐朗诵 -->
+    <view class="section">
+      <view class="section-header">
+        <text class="section-title">📚 推荐朗诵</text>
+        <text class="section-more" bindtap="viewMoreRecites">更多 ›</text>
+      </view>
+      
+      <view class="content-list">
+        <view 
+          class="content-card" 
+          wx:for="{{recommendList}}" 
+          wx:key="id"
+          bindtap="onReciteTap"
+          data-id="{{item.id}}"
+        >
+          <view class="card-thumb" style="background: {{item.thumbBg}};">
+            <text class="thumb-icon">{{item.icon}}</text>
+          </view>
+          <view class="card-info">
+            <text class="card-title">{{item.title}}</text>
+            <text class="card-desc">{{item.desc}}</text>
+            <view class="card-meta">
+              <text class="meta-item">♪ {{item.playCount}}</text>
+              <text class="meta-item">★ {{item.rating}}分</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 底部占位 -->
+    <view style="height: 40rpx;"></view>
+  </scroll-view>
+</view>

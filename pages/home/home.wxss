@@ -1,0 +1,305 @@
+/* pages/home/home.wxss */
+.page-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: #F2F5F0;
+}
+
+/* 状态栏 */
+.status-bar {
+  width: 100%;
+  background: #FFFFFF;
+}
+
+/* 自定义导航栏 */
+.nav-bar {
+  background: #FFFFFF;
+  height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 1rpx solid #D8E0D8;
+}
+
+.nav-title {
+  font-size: 34rpx;
+  font-weight: 700;
+  color: #2C2C2C;
+}
+
+/* 搜索栏 */
+.search-bar {
+  background: #FFFFFF;
+  padding: 16rpx 32rpx 20rpx;
+}
+
+.search-box {
+  background: #F8FAF5;
+  border-radius: 40rpx;
+  height: 72rpx;
+  display: flex;
+  align-items: center;
+  padding: 0 28rpx;
+  gap: 16rpx;
+  border: 1rpx solid #D8E0D8;
+}
+
+.search-icon {
+  width: 32rpx;
+  height: 32rpx;
+  flex-shrink: 0;
+}
+
+.search-box input {
+  flex: 1;
+  font-size: 28rpx;
+  color: #2C2C2C;
+}
+
+.search-placeholder {
+  color: #9A9A8A;
+  font-size: 28rpx;
+}
+
+/* 页面内容区 */
+.page-content {
+  flex: 1;
+  overflow-y: auto;
+}
+
+/* Banner 轮播 */
+.banner-swiper {
+  margin: 24rpx 32rpx;
+  border-radius: 24rpx;
+  height: 320rpx;
+  overflow: hidden;
+}
+
+.banner-item {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 24rpx;
+}
+
+.banner-text {
+  text-align: center;
+  color: #FFFFFF;
+}
+
+.banner-title {
+  font-size: 60rpx;
+  font-weight: 700;
+  letter-spacing: 20rpx;
+  text-shadow: 0 4rpx 24rpx rgba(0, 0, 0, 0.3);
+  font-family: "STSong", "SimSun", serif;
+  display: block;
+}
+
+.banner-desc {
+  font-size: 26rpx;
+  margin-top: 12rpx;
+  opacity: 0.88;
+  letter-spacing: 8rpx;
+  font-family: "STKaiti", "KaiTi", serif;
+  display: block;
+}
+
+/* 二级导航 */
+.sub-nav {
+  background: #FFFFFF;
+  padding: 32rpx 16rpx 24rpx;
+  display: flex;
+  justify-content: space-around;
+  border-bottom: 1rpx solid #D8E0D8;
+}
+
+.sub-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.sub-nav-icon {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 28rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40rpx;
+}
+
+.sub-nav-text {
+  font-size: 22rpx;
+  color: #6B6B6B;
+  font-weight: 500;
+}
+
+/* 区块 */
+.section {
+  margin-top: 32rpx;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 32rpx 24rpx;
+}
+
+.section-title {
+  font-size: 34rpx;
+  font-weight: 700;
+  color: #2C2C2C;
+  position: relative;
+  padding-left: 24rpx;
+  font-family: "STSong", "SimSun", serif;
+}
+
+.section-title::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 4rpx;
+  bottom: 4rpx;
+  width: 8rpx;
+  border-radius: 4rpx;
+  background: #5B8C6A;
+}
+
+.section-more {
+  font-size: 26rpx;
+  color: #9A9A8A;
+}
+
+/* 领读者卡片 */
+.scroll-cards {
+  padding: 0 32rpx;
+  display: flex;
+  gap: 24rpx;
+  white-space: nowrap;
+}
+
+.scroll-card {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  width: 240rpx;
+}
+
+.reader-avatar {
+  width: 160rpx;
+  height: 160rpx;
+  border-radius: 50%;
+  margin: 0 auto 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 56rpx;
+  font-weight: 700;
+  color: #5B8C6A;
+  background: #E8F2E8;
+  box-shadow: 0 4rpx 16rpx rgba(90, 140, 100, 0.1);
+  overflow: hidden;
+}
+
+.avatar-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+.avatar-text {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.reader-name {
+  font-size: 26rpx;
+  color: #2C2C2C;
+  font-weight: 500;
+  display: block;
+  text-align: center;
+}
+
+.reader-desc {
+  font-size: 22rpx;
+  color: #9A9A8A;
+  margin-top: 4rpx;
+  display: block;
+  text-align: center;
+}
+
+/* 内容卡片 */
+.content-list {
+  padding: 0 32rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}
+
+.content-card {
+  background: #FFFFFF;
+  border-radius: 24rpx;
+  padding: 28rpx;
+  display: flex;
+  gap: 24rpx;
+  box-shadow: 0 4rpx 24rpx rgba(60, 80, 60, 0.06);
+}
+
+.card-thumb {
+  width: 160rpx;
+  height: 160rpx;
+  border-radius: 16rpx;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 56rpx;
+}
+
+.card-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.card-title {
+  font-size: 30rpx;
+  color: #2C2C2C;
+  font-weight: 600;
+  margin-bottom: 8rpx;
+  display: block;
+}
+
+.card-desc {
+  font-size: 24rpx;
+  color: #6B6B6B;
+  line-height: 1.4;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.card-meta {
+  display: flex;
+  gap: 20rpx;
+  margin-top: 12rpx;
+}
+
+.meta-item {
+  font-size: 22rpx;
+  color: #9A9A8A;
+}

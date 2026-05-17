@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>爱朗诵吧 - 诗歌朗诵小程序</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  :root {
+    /* 素淡水墨风 */
+    --primary:    #5B8C6A;   /* 清新藻绿，主色 */
+    --primary-deep: #3D6B4A; /* 深绿，Banner/头部 */
+    --primary-light: #E8F2E8; /* 绿色浅底，更清新 */
+    --primary-mid:  #4F7A5A; /* 中绿，渐变过渡 */
+    --accent:     #8C7A5C;   /* 赭石，accent，降低饱和度 */
+    --accent-light:#F5F2E8;  /* 赭石浅底 */
+    --gold:       #C8A832;    /* 金色，更清新 */
+    --gold-light: #FDFCE8;    /* 金色浅底 */
+    --ink:        #2C2C2C;    /* 主文字，墨色 */
+    --ink-light:  #6B6B6B;    /* 次要文字 */
+    --ink-lighter:#9A9A8A;   /* 辅助文字 */
+    --paper:      #F8FAF5;    /* 宣纸色，偏冷白 */
+    --bg:         #F2F5F0;    /* 页面背景，清冷灰绿 */
+    --white:      #FFFFFF;
+    --border:     #D8E0D8;    /* 边框色，偏绿灰 */
+    --shadow:     0 2px 12px rgba(60,80,60,0.06);
+  }
+
+  body {
+    font-family: "PingFang SC", "STSong", "Microsoft YaHei", serif;
+    background: var(--bg);
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+  }
+
+  /* 手机外壳 */
+  .phone {
+    width: 393px;
+    height: 100vh;
+    max-height: 852px;
+    background: var(--bg);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.18);
+  }
+
+  /* 状态栏 */
+  .status-bar {
+    height: 54px;
+    background: var(--white);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 0 24px 8px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+    flex-shrink: 0;
+  }
+  .status-bar .time { font-weight: 700; }
+  .status-bar .icons { display:flex; gap:6px; align-items:center; font-size:13px; color:var(--ink-light); }
+
+  /* 搜索栏 */
+  .search-bar { background:var(--white); padding:8px 16px 12px; flex-shrink:0; }
+  .search-box {
+    background: var(--paper);
+    border-radius: 20px; height: 36px;
+    display: flex; align-items: center; padding: 0 14px; gap: 8px;
+    border: 1px solid var(--border);
+  }
+  .search-box svg { flex-shrink:0; }
+  .search-box input {
+    border: none; background: transparent; font-size: 14px;
+    color: var(--ink-lighter); width: 100%; outline: none; font-family: inherit;
+  }
+
+  /* 页面内容区 */
+  .page-content { flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+
+  .banner {
+    margin: 12px 16px; border-radius: 12px; height: 160px;
+    position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .banner-slide {
+    transition: opacity 0.5s ease;
+  }
+  .banner-slide.active { display:flex !important; z-index:1; }
+  /* 水墨纹理 */
+  .banner::before {
+    content:''; position:absolute; inset:0;
+    background:
+      radial-gradient(ellipse 120% 60% at 15% 80%, rgba(255,220,200,0.10) 0%, transparent 70%),
+      radial-gradient(ellipse 80% 50% at 85% 20%, rgba(200,160,140,0.08) 0%, transparent 60%),
+      radial-gradient(circle at 50% 50%, rgba(0,0,0,0.04) 0%, transparent 80%);
+    z-index: 1;
+  }
+  .banner::after {
+    content:''; position:absolute; inset:0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='400' height='200' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+    background-size: cover; opacity: 0.8; z-index: 0;
+  }
+  .banner-text { position:relative; z-index:2; text-align:center; color:white; }
+  .banner-text h2 {
+    font-family: "STSong", "SimSun", serif; font-size: 30px; font-weight: 700;
+    letter-spacing: 10px; text-shadow: 0 2px 12px rgba(0,0,0,0.3);
+  }
+  .banner-text p { font-size:13px; margin-top:6px; opacity:0.88; letter-spacing:4px; font-family:"STKaiti","KaiTi",serif; }
+  .banner-dots {
+    position:absolute; bottom:10px; left:50%; transform:translateX(-50%);
+    display:flex; gap:6px; z-index:2;
+  }
+  .banner-dots span { width:6px; height:6px; border-radius:50%; background:rgba(255,255,255,0.40); }
+  .banner-dots span.active { background:white; width:18px; border-radius:3px; }
+
+  /* 二级导航 */
+  .sub-nav {
+    background:var(--white); padding:16px 8px 12px;
+    display:flex; justify-content:space-around; flex-shrink:0; border-bottom:1px solid var(--border);
+  }
+  .sub-nav-item {
+    display:flex; flex-direction:column; align-items:center; gap:6px;
+    cursor:pointer; transition:transform 0.15s;
+  }
+  .sub-nav-item:active { transform:scale(0.92); }
+  .sub-nav-icon { width:48px; height:48px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:20px; }
+  .sub-nav-item span { font-size:11px; color:var(--ink-light); font-weight:500; }
+  .sub-nav-item.active span { color:var(--primary); font-weight:600; }
+
+  /* 区块标题 */
+  .section-header { display:flex; justify-content:space-between; align-items:center; padding:20px 16px 12px; }
+  .section-header h3 {
+    font-size:17px; font-weight:700; color:var(--ink); position:relative; padding-left:12px;
+    font-family:"STSong","SimSun",serif;
+  }
+  .section-header h3::before {
+    content:''; position:absolute; left:0; top:2px; bottom:2px; width:4px;
+    border-radius:2px; background:var(--primary);
+  }
+  .section-header a { font-size:13px; color:var(--ink-lighter); text-decoration:none; }
+
+  /* 领读者卡片 */
+  .scroll-cards { padding:0 16px; display:flex; gap:12px; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
+  .scroll-cards::-webkit-scrollbar { display:none; }
+  .scroll-card { flex-shrink:0; width:120px; text-align:center; }
+  .scroll-card .avatar {
+    width:80px; height:80px; border-radius:50%; margin:0 auto 8px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:28px; font-weight:700; color:var(--primary);
+    background:var(--primary-light); box-shadow:0 2px 8px rgba(90,140,100,0.10);
+  }
+  .scroll-card .avatar img { width:100%; height:100%; object-fit:cover; border-radius:50%; }
+  .scroll-card .avatar .init { width:100%; height:100%; display:flex; align-items:center; justify-content:center; }
+  .scroll-card p { font-size:13px; color:var(--ink); font-weight:500; }
+  .scroll-card small { font-size:11px; color:var(--ink-lighter); }
+
+  /* 内容卡片 */
+  .content-list { padding:0 16px; display:flex; flex-direction:column; gap:12px; }
+  .content-card {
+    background:var(--white); border-radius:12px; padding:14px; display:flex; gap:12px;
+    box-shadow:var(--shadow); cursor:pointer; transition:transform 0.15s;
+  }
+  .content-card:active { transform:scale(0.98); }
+  .content-card .thumb { width:80px; height:80px; border-radius:8px; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:28px; }
+  .content-card .info { flex:1; display:flex; flex-direction:column; justify-content:center; }
+  .content-card .info h4 { font-size:15px; color:var(--ink); font-weight:600; margin-bottom:4px; }
+  .content-card .info p { font-size:12px; color:var(--ink-light); line-height:1.4; }
+  .content-card .info .meta { display:flex; gap:10px; margin-top:6px; }
+  .content-card .info .meta span { font-size:11px; color:var(--ink-lighter); }
+
+  /* 我的页面头部 — 酒红渐变 */
+  .profile-header {
+    background: linear-gradient(160deg, var(--primary-deep) 0%, var(--primary) 40%, var(--primary-mid) 100%);
+    padding:24px 20px 32px; color:white; position:relative; overflow:hidden;
+  }
+  .profile-header::before {
+    content:''; position:absolute; inset:0;
+    background: radial-gradient(ellipse 100% 80% at 80% 100%, rgba(200,160,100,0.10) 0%, transparent 60%),
+                radial-gradient(circle at 20% 30%, rgba(255,220,200,0.06) 0%, transparent 50%);
+    z-index:0;
+  }
+  .profile-header .user-row { display:flex; align-items:center; gap:14px; position:relative; z-index:1; }
+  .profile-header .avatar {
+    width:64px; height:64px; border-radius:50%;
+    background:rgba(255,255,255,0.18); display:flex; align-items:center; justify-content:center;
+    font-size:28px; border:2px solid rgba(255,255,255,0.30); flex-shrink:0;
+  }
+  .profile-header .user-info { position:relative; z-index:1; }
+  .profile-header .user-info h3 { font-size:18px; font-weight:700; }
+  .profile-header .user-info p { font-size:12px; opacity:0.75; margin-top:2px; }
+  .profile-header .user-info .vip {
+    display:inline-block;
+    background: linear-gradient(135deg, var(--gold), var(--gold));
+    color:#2A1A00; font-size:10px; padding:1px 8px; border-radius:8px; margin-top:4px; font-weight:700;
+  }
+  .profile-stats {
+    display:flex; justify-content:space-around; margin-top:20px; padding-top:16px;
+    border-top:1px solid rgba(255,255,255,0.15); position:relative; z-index:1;
+  }
+  .profile-stats .stat { text-align:center; cursor:pointer; }
+  .profile-stats .stat .num { font-size:20px; font-weight:700; }
+  .profile-stats .stat .label { font-size:12px; opacity:0.75; margin-top:2px; }
+
+  /* 功能列表 */
+  .menu-list { background:var(--white); margin:12px 16px; border-radius:12px; overflow:hidden; box-shadow:var(--shadow); }
+  .menu-item {
+    display:flex; align-items:center; padding:14px 16px; gap:12px;
+    cursor:pointer; transition:background 0.15s; border-bottom:1px solid #F0E8DC;
+  }
+  .menu-item:last-child { border-bottom:none; }
+  .menu-item:active { background:#F8F2EC; }
+  .menu-item .icon-wrap { width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:15px; flex-shrink:0; }
+  .menu-item .text { flex:1; font-size:15px; color:var(--ink); font-weight:500; }
+  .menu-item .arrow { color:var(--ink-lighter); font-size:14px; }
+
+  /* 活动卡片 */
+  .activity-card {
+    background:var(--white); border-radius:12px; margin:0 16px 12px;
+    overflow:hidden; box-shadow:var(--shadow); cursor:pointer; transition:transform 0.15s;
+  }
+  .activity-card:active { transform:scale(0.98); }
+  .activity-card .cover { height:140px; display:flex; align-items:center; justify-content:center; font-size:48px; position:relative; }
+  .activity-card .cover .badge {
+    position:absolute; top:10px; left:10px;
+    background:var(--primary); color:white; font-size:11px; padding:2px 10px; border-radius:10px; font-weight:600;
+  }
+  .activity-card .cover .badge.gold { background:linear-gradient(135deg,var(--gold),var(--gold)); color:#2A1A00; }
+  .activity-card .info { padding:12px 14px; }
+  .activity-card .info h4 { font-size:15px; font-weight:600; color:var(--ink); }
+  .activity-card .info .detail { display:flex; gap:14px; margin-top:6px; }
+  .activity-card .info .detail span { font-size:12px; color:var(--ink-lighter); }
+
+  /* 底部导航栏 */
+  .tab-bar {
+    height:83px; background:var(--white); border-top:1px solid var(--border);
+    display:flex; justify-content:space-around; align-items:flex-start; padding-top:8px; flex-shrink:0;
+  }
+  .tab-item {
+    display:flex; flex-direction:column; align-items:center; gap:3px;
+    cursor:pointer; transition:all 0.2s; -webkit-tap-highlight-color:transparent;
+  }
+  .tab-item .icon { width:28px; height:28px; display:flex; align-items:center; justify-content:center; font-size:22px; position:relative; }
+  .tab-item .icon svg { transition:all 0.2s; }
+  .tab-item span { font-size:10px; color:var(--ink-lighter); font-weight:500; transition:color 0.2s; }
+  .tab-item.active span { color:var(--primary); font-weight:600; }
+  .tab-item.active .icon svg { filter:none; }
+  .tab-item .icon .dot {
+    display:none; position:absolute; top:-2px; right:-2px;
+    width:8px; height:8px; background:var(--accent); border-radius:50%; border:2px solid white;
+  }
+  .tab-item.active .icon .dot { display:block; }
+
+  /* 页面切换 */
+  .page { display:none; flex-direction:column; flex:1; overflow:hidden; }
+  .page.active { display:flex; }
+
+  /* 朗诵页 Hero */
+  .mic-hero {
+    margin:12px 16px; border-radius:12px; height:100px;
+    background: linear-gradient(135deg, var(--primary-deep) 0%, var(--primary) 50%, var(--primary-mid) 100%);
+    display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden;
+  }
+  .mic-hero::before {
+    content:''; position:absolute; inset:0;
+    background: radial-gradient(ellipse 80% 60% at 70% 50%, rgba(200,180,160,0.08) 0%, transparent 60%),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='400' height='200' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    background-size:cover;
+  }
+  .mic-hero-text { position:relative; z-index:1; text-align:center; color:white; }
+  .mic-hero-text h3 { font-size:20px; font-weight:700; letter-spacing:3px; font-family:"STSong",serif; }
+  .mic-hero-text p { font-size:12px; opacity:0.7; margin-top:4px; font-family:"STKaiti","KaiTi",serif; }
+
+  /* 排行榜 */
+  .rank-card { background:var(--white); margin:0 16px 8px; border-radius:10px; padding:12px 14px; display:flex; align-items:center; gap:12px; box-shadow:var(--shadow); }
+  .rank-card .rank { font-size:18px; font-weight:800; width:28px; text-align:center; }
+  .rank-card .rank.r1 { color:var(--gold); }
+  .rank-card .rank.r2 { color:#9A8A7A; }
+  .rank-card .rank.r3 { color:#A08060; }
+  .rank-card .avatar-sm { width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:16px; background:var(--paper); flex-shrink:0; overflow:hidden; }
+  .rank-card .avatar-sm img { width:100%; height:100%; object-fit:cover; border-radius:50%; }
+  .rank-card .info { flex:1; }
+  .rank-card .info h4 { font-size:14px; font-weight:600; color:var(--ink); }
+  .rank-card .info p { font-size:11px; color:var(--ink-lighter); }
+  .rank-card .score { font-size:13px; color:var(--gold); font-weight:700; }
+
+  .empty-state { display:flex; flex-direction:column; align-items:center; justify-content:center; padding:60px 40px; color:var(--ink-lighter); text-align:center; }
+  .empty-state .icon { font-size:64px; margin-bottom:16px; opacity:0.4; }
+  .empty-state p { font-size:14px; }
+</style>
+</head>
+<body>
+
+<div class="phone">
+
+  <!-- 状态栏 -->
+  <div class="status-bar">
+    <span class="time">9:41</span>
+    <span class="icons">▮▮▮ 100% ●</span>
+  </div>
+
+  <!-- 搜索栏 -->
+  <div class="search-bar">
+    <div class="search-box">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#AA8A8A" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" placeholder="搜索诗词、朗诵者、活动..." readonly>
+    </div>
+  </div>
+
+  <!-- ===== 页面：首页 ===== -->
+  <div class="page active" id="page-home">
+    <div class="page-content">
+
+      <!-- Banner 轮播 -->
+      <div class="banner" id="home-banner">
+        <div class="banner-slide active" style="position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;flex-direction:column;background:linear-gradient(135deg,var(--primary-deep),var(--primary))">
+          <div class="banner-text">
+            <h2>爱朗诵吧</h2>
+            <p>用声音传递文字的力量</p>
+          </div>
+        </div>
+        <div class="banner-slide" style="position:absolute;top:0;left:0;right:0;bottom:0;display:none;align-items:center;justify-content:center;flex-direction:column;background:linear-gradient(135deg,var(--accent),var(--primary-deep))">
+          <div class="banner-text">
+            <h2>现代诗歌</h2>
+            <p>用声音描绘文字的温度</p>
+          </div>
+        </div>
+        <div class="banner-slide" style="position:absolute;top:0;left:0;right:0;bottom:0;display:none;align-items:center;justify-content:center;flex-direction:column;background:linear-gradient(135deg,var(--primary),var(--accent))">
+          <div class="banner-text">
+            <h2>古典诗词</h2>
+            <p>传承千年文化底蕴</p>
+          </div>
+        </div>
+        <div class="banner-dots"><span class="active" onclick="bannerGo(0)"></span><span onclick="bannerGo(1)"></span><span onclick="bannerGo(2)"></span></div>
+      </div>
+
+      <!-- 二级导航：首页 -->
+      <div class="sub-nav" id="subnav-home">
+        <!-- 领读者：播音员持话筒 -->
+        <div class="sub-nav-item active" onclick="subNavClick('home',this)">
+          <div class="sub-nav-icon" style="background:var(--primary-light)">
+            <svg width="26" height="26" viewBox="0 0 48 48" fill="none">
+              <!-- 身体 -->
+              <rect x="16" y="22" width="16" height="14" rx="3" fill="var(--primary)"/>
+              <!-- 头 -->
+              <circle cx="24" cy="15" r="7" fill="var(--primary-mid)"/>
+              <!-- 头发/头顶 -->
+              <path d="M17 13 Q24 6 31 13" fill="none" stroke="var(--primary-deep)" stroke-width="2.5"/>
+              <!-- 话筒（右侧） -->
+              <rect x="35" y="12" width="5" height="14" rx="2.5" fill="var(--accent)" opacity="0.9"/>
+              <rect x="34.2" y="25" width="6.6" height="3" rx="1.5" fill="var(--accent)"/>
+              <line x1="37.5" y1="28" x2="37.5" y2="32" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
+              <line x1="35" y1="32" x2="40" y2="32" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
+              <!-- 声波 -->
+              <path d="M41 17 Q44 19 41 21" fill="none" stroke="var(--accent)" stroke-width="1.5" opacity="0.7"/>
+              <path d="M42 14 Q47 19 42 24" fill="none" stroke="var(--accent)" stroke-width="1.2" opacity="0.4"/>
+              <!-- 领带/装饰 -->
+              <path d="M24 26 L21 35 H27 Z" fill="var(--accent)" opacity="0.8"/>
+            </svg>
+          </div>
+          <span>领读者</span>
+        </div>
+        <!-- 我的伴奏 -->
+        <div class="sub-nav-item" onclick="subNavClick('home',this)">
+          <div class="sub-nav-icon" style="background:var(--primary-light)">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+          <span>广场</span>
+        </div>
+        <!-- 诗词精选（古今诗词） -->
+        <div class="sub-nav-item" onclick="subNavClick('home',this)">
+          <div class="sub-nav-icon" style="background:var(--accent-light)">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2">
+              <path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/>
+            </svg>
+          </div>
+          <span>诗词精选</span>
+        </div>
+        <!-- 名师课堂 -->
+        <div class="sub-nav-item" onclick="subNavClick('home',this)">
+          <div class="sub-nav-icon" style="background:var(--primary-light)">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--primary-deep)" stroke-width="2">
+              <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+              <path d="M8 9h8M8 12h5" stroke="var(--primary)" stroke-width="1.5" opacity="0.7"/>
+            </svg>
+          </div>
+          <span>名师课堂</span>
+        </div>
+      </div>
+
+      <!-- 推荐领读者 -->
+      <div class="section-header">
+        <h3>推荐领读者</h3>
+        <a href="javascript:void(0)">查看全部 ›</a>
+      </div>
+      <div class="scroll-cards">
+        <div class="scroll-card">
+          <div class="avatar" style="background:var(--primary-light)">
+            <img src="https://api.dicebear.com/7.x/notionists/svg?seed=Zhang" alt="张老师"
+                 onerror="this.style.display='none';this.parentNode.querySelector('.init').style.display='flex'">
+            <span class="init" style="display:none">张</span>
+          </div>
+          <p>张老师</p><small>朗诵艺术家</small>
+        </div>
+        <div class="scroll-card">
+          <div class="avatar" style="background:var(--accent-light)">
+            <img src="https://api.dicebear.com/7.x/notionists/svg?seed=Li" alt="李老师"
+                 onerror="this.style.display='none';this.parentNode.querySelector('.init').style.display='flex'">
+            <span class="init" style="display:none;color:var(--accent)">李</span>
+          </div>
+          <p>李老师</p><small>播音导师</small>
+        </div>
+        <div class="scroll-card">
+          <div class="avatar" style="background:var(--primary-light)">
+            <img src="https://api.dicebear.com/7.x/notionists/svg?seed=Wang" alt="王阿姨"
+                 onerror="this.style.display='none';this.parentNode.querySelector('.init').style.display='flex'">
+            <span class="init" style="display:none;color:var(--primary)">王</span>
+          </div>
+          <p>王阿姨</p><small>社区之星</small>
+        </div>
+        <div class="scroll-card">
+          <div class="avatar" style="background:var(--gold-light)">
+            <img src="https://api.dicebear.com/7.x/notionists/svg?seed=Chen" alt="陈同学"
+                 onerror="this.style.display='none';this.parentNode.querySelector('.init').style.display='flex'">
+            <span class="init" style="display:none;color:var(--accent)">陈</span>
+          </div>
+          <p>陈同学</p><small>少年组冠军</small>
+        </div>
+      </div>
+
+      <!-- 热门古诗词 -->
+      <div class="section-header">
+        <h3>热门古诗词</h3>
+        <a href="javascript:void(0)">更多 ›</a>
+      </div>
+      <div class="content-list">
+        <div class="content-card">
+          <div class="thumb" style="background:var(--primary-light)">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.5">
+              <path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/>
+            </svg>
+          </div>
+          <div class="info">
+            <h4>《将进酒》· 李白</h4>
+            <p>君不见黄河之水天上来，奔流到海不复回...</p>
+            <div class="meta"><span>♪ 2.3万</span><span>♥ 1800</span></div>
+          </div>
+        </div>
+        <div class="content-card">
+          <div class="thumb" style="background:var(--accent-light)">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5">
+              <path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/>
+            </svg>
+          </div>
+          <div class="info">
+            <h4>《水调歌头》· 苏轼</h4>
+            <p>明月几时有，把酒问青天...</p>
+            <div class="meta"><span>♪ 1.8万</span><span>♥ 1200</span></div>
+          </div>
+        </div>
+        <div class="content-card">
+          <div class="thumb" style="background:var(--primary-light)">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.5">
+              <path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/>
+            </svg>
+          </div>
+          <div class="info">
+            <h4>《春江花月夜》· 张若虚</h4>
+            <p>春江潮水连海平，海上明月共潮生...</p>
+            <div class="meta"><span>♪ 9600</span><span>♥ 860</span></div>
+          </div>
+        </div>
+      </div>
+      <div style="height:20px"></div>
+    </div>
+  </div>
+
+  <!-- ===== 页面：朗诵 ===== -->
+  <div class="page" id="page-recite">
+    <div class="page-content">
+      <div class="mic-hero">
+        <div class="mic-hero-text">
+          <h3>🎤 朗诵殿堂</h3>
+          <p>用声音描绘文字的温度</p>
+        </div>
+      </div>
+
+      <div class="sub-nav" id="subnav-recite">
+        <div class="sub-nav-item active" onclick="subNavClick('recite',this)">
+          <div class="sub-nav-icon" style="background:var(--gold-light)">🏆</div>
+          <span>金话筒</span>
+        </div>
+        <div class="sub-nav-item" onclick="subNavClick('recite',this)">
+          <div class="sub-nav-icon" style="background:#E8E0F0">📚</div>
+          <span>全民悦读</span>
+        </div>
+        <div class="sub-nav-item" onclick="subNavClick('recite',this)">
+          <div class="sub-nav-icon" style="background:var(--accent-light)">✨</div>
+          <span>名家点评</span>
+        </div>
+        <div class="sub-nav-item" onclick="subNavClick('recite',this)">
+          <div class="sub-nav-icon" style="background:var(--primary-light)">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2">
+              <path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/>
+              <path d="M8 9h3M8 12h2" stroke="var(--accent)" stroke-width="1.2" opacity="0.7"/>
+            </svg>
+          </div>
+          <span>课文古诗</span>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <h3>🏆 金话筒榜</h3>
+        <a href="javascript:void(0)">完整榜单 ›</a>
+      </div>
+      <div class="rank-card">
+        <div class="rank r1">1</div>
+        <div class="avatar-sm"><img src="https://api.dicebear.com/7.x/notionists/svg?seed=A" onerror="this.style.display='none'">🎤</div>
+        <div class="info"><h4>朗诵达人小王</h4><p>总评分 9.8 · 328 作品</p></div>
+        <div class="score">🔥 9.8</div>
+      </div>
+      <div class="rank-card">
+        <div class="rank r2">2</div>
+        <div class="avatar-sm">🎤</div>
+        <div class="info"><h4>诗意人生</h4><p>总评分 9.6 · 256 作品</p></div>
+        <div class="score">🔥 9.6</div>
+      </div>
+      <div class="rank-card">
+        <div class="rank r3">3</div>
+        <div class="avatar-sm">🎤</div>
+        <div class="info"><h4>晨读姐姐</h4><p>总评分 9.5 · 201 作品</p></div>
+        <div class="score">🔥 9.5</div>
+      </div>
+
+      <div class="section-header">
+        <h3>📚 推荐朗诵</h3>
+        <a href="javascript:void(0)">更多 ›</a>
+      </div>
+      <div class="content-list">
+        <div class="content-card">
+          <div class="thumb" style="background:var(--gold-light)">🎤</div>
+          <div class="info">
+            <h4>如何用声音表达情感</h4>
+            <p>名师讲解朗诵技巧，从气息到共鸣...</p>
+            <div class="meta"><span>♪ 5.2万</span><span>★ 4.9分</span></div>
+          </div>
+        </div>
+        <div class="content-card">
+          <div class="thumb" style="background:#E8E0F0">📓</div>
+          <div class="info">
+            <h4>少儿朗诵入门课</h4>
+            <p>适合6-12岁，培养语感和表达能力...</p>
+            <div class="meta"><span>♪ 3.1万</span><span>★ 4.8分</span></div>
+          </div>
+        </div>
+      </div>
+      <div style="height:20px"></div>
+    </div>
+  </div>
+
+  <!-- ===== 页面：活动 ===== -->
+  <div class="page" id="page-activity">
+    <div class="page-content">
+      <!-- Banner -->
+      <div class="banner" style="background:linear-gradient(135deg,var(--primary-deep) 0%,var(--primary) 100%);">
+        <div class="banner-text">
+          <h2 style="letter-spacing:8px">精彩活动</h2>
+          <p>参与朗诵活动，赢取丰厚奖品</p>
+        </div>
+        <div class="banner-dots"><span class="active"></span><span></span></div>
+      </div>
+
+      <div class="sub-nav" id="subnav-activity">
+        <div class="sub-nav-item active" onclick="subNavClick('activity',this)">
+          <div class="sub-nav-icon" style="background:#E8E0F0">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6A4A8A" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          </div>
+          <span>精彩瞬间</span>
+        </div>
+        <div class="sub-nav-item" onclick="subNavClick('activity',this)">
+          <div class="sub-nav-icon" style="background:var(--primary-light)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><path d="M3 11l6-8v14l-6-6z"/><path d="M9 3l11 7-11 7V3z"/><line x1="20" y1="8" x2="23" y2="5"/><line x1="20" y1="16" x2="23" y2="19"/></svg>
+          </div>
+          <span>活动公告</span>
+        </div>
+      </div>
+
+      <div class="section-header"><h3>🔥 热门活动</h3></div>
+
+      <div class="activity-card">
+        <div class="cover" style="background:linear-gradient(135deg,var(--primary-deep),var(--primary))">
+          <span style="font-size:64px">🎤</span>
+          <div class="badge">报名中</div>
+        </div>
+        <div class="info">
+          <h4>第5届"爱朗诵"全国大赛</h4>
+          <div class="detail"><span>📅 5月20日截止</span><span>👥 3280人参与</span></div>
+        </div>
+      </div>
+
+      <div class="activity-card">
+        <div class="cover" style="background:linear-gradient(135deg,var(--primary) 0%,var(--primary-mid) 100%)">
+          <span style="font-size:64px">🏆</span>
+          <div class="badge gold">即将开始</div>
+        </div>
+        <div class="info">
+          <h4>少年朗诵之星选拔赛</h4>
+          <div class="detail"><span>📅 6月1日启动</span><span>👥 1200人预约</span></div>
+        </div>
+      </div>
+
+      <div class="activity-card">
+        <div class="cover" style="background:linear-gradient(135deg,var(--primary-deep) 0%,var(--primary) 100%)">
+          <span style="font-size:64px">📜</span>
+          <div class="badge">进行中</div>
+        </div>
+        <div class="info">
+          <h4>古诗词朗诵月度挑战</h4>
+          <div class="detail"><span>📅 本月有效</span><span>👥 560人参与</span></div>
+        </div>
+      </div>
+
+      <div style="height:20px"></div>
+    </div>
+  </div>
+
+  <!-- ===== 页面：我的 ===== -->
+  <div class="page" id="page-mine">
+    <div class="page-content">
+      <div class="profile-header">
+        <div class="user-row">
+          <div class="avatar">😊</div>
+          <div class="user-info">
+            <h3>朗诵爱好者</h3>
+            <p>ID: 880123 · 注册 365 天</p>
+            <div class="vip">🌟 银话筒会员</div>
+          </div>
+        </div>
+        <div class="profile-stats">
+          <div class="stat" onclick="alert('关注列表')"><div class="num">128</div><div class="label">关注</div></div>
+          <div class="stat" onclick="alert('粉丝列表')"><div class="num">563</div><div class="label">粉丝</div></div>
+          <div class="stat" onclick="alert('鲜花数')"><div class="num" style="color:var(--gold)">2,480</div><div class="label">鲜花</div></div>
+        </div>
+      </div>
+
+      <div class="menu-list">
+        <div class="menu-item" onclick="alert('关注列表')">
+          <div class="icon-wrap" style="background:var(--primary-light)">👥</div>
+          <span class="text">关注</span><span class="arrow">›</span>
+        </div>
+        <div class="menu-item" onclick="alert('粉丝列表')">
+          <div class="icon-wrap" style="background:#E8E0F0">💫</div>
+          <span class="text">粉丝</span><span class="arrow">›</span>
+        </div>
+        <div class="menu-item" onclick="alert('编辑资料')">
+          <div class="icon-wrap" style="background:var(--accent-light)">✏️</div>
+          <span class="text">编辑资料</span><span class="arrow">›</span>
+        </div>
+      </div>
+
+      <div class="menu-list">
+        <div class="menu-item" onclick="alert('我的鲜花')">
+          <div class="icon-wrap" style="background:var(--gold-light)">🌸</div>
+          <span class="text">我的鲜花</span><span class="arrow">›</span>
+        </div>
+        <div class="menu-item" onclick="alert('我的收藏')">
+          <div class="icon-wrap" style="background:var(--primary-light)">☆</div>
+          <span class="text">我的收藏</span><span class="arrow">›</span>
+        </div>
+        <div class="menu-item" onclick="alert('我的伴奏')">
+          <div class="icon-wrap" style="background:#E8ECF0">🎵</div>
+          <span class="text">我的伴奏</span><span class="arrow">›</span>
+        </div>
+      </div>
+
+      <div class="menu-list">
+        <div class="menu-item" onclick="alert('设置')">
+          <div class="icon-wrap" style="background:#F0EDE8">⚙️</div>
+          <span class="text">设置</span><span class="arrow">›</span>
+        </div>
+      </div>
+
+      <div style="height:20px"></div>
+    </div>
+  </div>
+
+  <!-- 底部导航栏 -->
+  <div class="tab-bar">
+    <div class="tab-item active" onclick="switchTab('home',this)">
+      <div class="icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" color="var(--primary-deep)">
+          <path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0a1 1 0 01-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 01-1 1h-2z"/>
+        </svg>
+      </div>
+      <span>首页</span>
+    </div>
+    <div class="tab-item" onclick="switchTab('recite',this)">
+      <div class="icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" color="var(--ink-lighter)">
+          <rect x="9" y="2" width="6" height="12" rx="3"/>
+          <path d="M5 10a7 7 0 0014 0M12 14v4M8 22h8"/>
+        </svg>
+      </div>
+      <span>朗诵</span>
+    </div>
+    <div class="tab-item" onclick="switchTab('activity',this)">
+      <div class="icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" color="var(--ink-lighter)">
+          <path d="M3 11l6-8v14l-6-6z"/><path d="M9 3l11 7-11 7V3z"/><line x1="20" y1="8" x2="23" y2="5"/><line x1="20" y1="16" x2="23" y2="19"/>
+        </svg>
+      </div>
+      <span>活动</span>
+    </div>
+    <div class="tab-item" onclick="switchTab('mine',this)">
+      <div class="icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" color="var(--ink-lighter)">
+          <path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+        </svg>
+      </div>
+      <span>我的</span>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function switchTab(page, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.tab-item').forEach(t => {
+    const svgs = t.querySelectorAll('svg');
+    svgs.forEach(svg => {
+      if (t.classList.contains('active')) {
+        svg.setAttribute('color', 'var(--primary-deep)');
+        if (svg.getAttribute('fill') === 'none') svg.setAttribute('fill', 'var(--primary-deep)');
+      } else {
+        svg.setAttribute('color', 'var(--ink-lighter)');
+      }
+    });
+  });
+}
+function subNavClick(page, el) {
+  document.querySelectorAll('#subnav-'+page+' .sub-nav-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+}
+var currentBanner = 0;
+var bannerTimer;
+function bannerGo(idx) {
+  var slides = document.querySelectorAll('#home-banner .banner-slide');
+  var dots = document.querySelectorAll('#home-banner .banner-dots span');
+  if (idx === currentBanner) return;
+  slides[currentBanner].style.display = 'none';
+  slides[currentBanner].classList.remove('active');
+  dots[currentBanner].classList.remove('active');
+  slides[idx].style.display = 'flex';
+  slides[idx].classList.add('active');
+  dots[idx].classList.add('active');
+  currentBanner = idx;
+  resetBannerTimer();
+}
+function resetBannerTimer() {
+  clearInterval(bannerTimer);
+  bannerTimer = setInterval(function() {
+    bannerGo((currentBanner + 1) % 3);
+  }, 3000);
+}
+resetBannerTimer();
+</script>
+</body>
+</html>
